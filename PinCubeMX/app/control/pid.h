@@ -131,9 +131,12 @@ extern "C" {
  * poco filtro).
  * Fase 4: 0.5 -> 0.8. Con 0.5 la relacion D/P quedaba en ~0.44 (BF ~0.9)
  * y el escalon pasaba a 1.7 (vuelo libre BB002) con el D casi sin ruido
- * (rms ~2). Siguiente paso si los motores siguen frios: 1.0.              */
+ * (rms ~2). Siguiente paso si los motores siguen frios: 1.0.
+ * Fase A: 0.8 -> 1.0 (D/P ~0.89 como BF). Con 0.8 el escalon de rate
+ * seguia en ~1.5 y el angulo tenia un pico de 4-5 Hz con el feedforward;
+ * motores frios. Si salen calientes, volver a 0.8-0.9.                 */
 #ifndef PID_D_SCALE
-#define PID_D_SCALE         0.8f
+#define PID_D_SCALE         1.0f
 #endif
 
 /* Dos PT1 en cascada sobre el gyro que alimenta al D-term (dterm_lpf1 +

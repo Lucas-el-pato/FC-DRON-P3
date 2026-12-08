@@ -1,0 +1,317 @@
+<title>Lazo de control acro FC-DRON</title>
+<meta name="claude:search" content="Diagrama de bloques del lazo de control de un dron cuadricóptero con modo ANGLE y modo ACRO. Muestra el camino del stick, el lazo de ángulo, el PI de rate, el término D, el filtrado del gyro y los bloques nuevos para acro: selector de modo, rates, feedforward de rate, I-term relax y airmode. Estilo de diagrama de control con sumadores y realimentación.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mismo estilo que "Lazo de control FC-DRON": una columna, cada diagrama con scroll horizontal propio. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #1b2330; --muted: #5d6878; --line: #3a4556;
+  --block: #eef1f5; --chg: #0b7a6b; --chg-fill: #dcf2ee; --new: #8a5a00; --new-fill: #fbf1dc;
+  --src: #b0451f; --rule: #d9dee5;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151b; --surface: #181d25; --fg: #e4e8ee; --muted: #9aa5b4; --line: #b8c2cf;
+    --block: #222935; --chg: #4fd1bd; --chg-fill: #123a35; --new: #e3b45a; --new-fill: #3a2e14;
+    --src: #f08a62; --rule: #2c3440; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #181d25; --fg: #e4e8ee; --muted: #9aa5b4; --line: #b8c2cf;
+  --block: #222935; --chg: #4fd1bd; --chg-fill: #123a35; --new: #e3b45a; --new-fill: #3a2e14;
+  --src: #f08a62; --rule: #2c3440; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 1240px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  display: grid; gap: 28px;
+}
+header { display: grid; gap: 6px; }
+h1 { font-size: 1.6rem; font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 1.1rem; font-weight: 600; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0; max-width: 72ch; }
+section.fig { display: grid; gap: 10px; }
+.fig-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.fig-head p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.scroller { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.scroller svg { display: block; width: 100%; min-width: 1180px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 18px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line); background: var(--block); }
+.sw.chg { border-color: var(--chg); background: var(--chg-fill); }
+.sw.new { border-color: var(--new); background: var(--new-fill); border-style: dashed; }
+.sw.src { border: 0; height: 0; border-top: 2px dashed var(--src); border-radius: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.cols > div { min-width: 0; display: grid; gap: 10px; align-content: start; }
+ol, ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+li { max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+.tag { font-family: var(--font-mono); font-size: 0.72rem; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+.tag.new { border-color: var(--new); color: var(--new); }
+.tag.chg { border-color: var(--chg); color: var(--chg); }
+.note { color: var(--muted); font-size: 0.88rem; margin: 0; max-width: 72ch; }
+
+svg text { font-family: var(--font-ui); fill: var(--fg); }
+svg .sub { font-size: 11px; fill: var(--muted); }
+svg .lbl { font-size: 12.5px; font-weight: 500; }
+svg .sig { font-family: var(--font-mono); font-size: 12px; fill: var(--fg); }
+svg .mode { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+svg .srcTxt { font-size: 11px; fill: var(--src); font-weight: 500; }
+svg .newTxt { font-size: 11px; fill: var(--new); font-weight: 500; }
+svg .blk rect { fill: var(--block); stroke: var(--line); stroke-width: 1.4; }
+svg .blk.chg rect { fill: var(--chg-fill); stroke: var(--chg); stroke-width: 2; }
+svg .blk.new rect { fill: var(--new-fill); stroke: var(--new); stroke-width: 1.8; stroke-dasharray: 5 3; }
+svg .blk.chg .lbl { fill: var(--chg); }
+svg .blk.new .lbl { fill: var(--new); }
+svg .wire { fill: none; stroke: var(--line); stroke-width: 1.4; }
+svg .srcw { fill: none; stroke: var(--src); stroke-width: 1.6; stroke-dasharray: 6 4; }
+svg .chgw { fill: none; stroke: var(--chg); stroke-width: 1.6; }
+svg .neww { fill: none; stroke: var(--new); stroke-width: 1.6; }
+svg .sum { fill: var(--surface); stroke: var(--line); stroke-width: 1.4; }
+svg .node { fill: var(--line); }
+svg .noden { fill: var(--new); }
+svg .ah { fill: var(--line); }
+svg .ahs { fill: var(--src); }
+svg .ahc { fill: var(--chg); }
+svg .ahn { fill: var(--new); }
+svg .sign { font-family: var(--font-mono); font-size: 12px; fill: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Lazo de control con modo acro</h1>
+    <p class="lede">Un eje (roll o pitch). El stick entra por dos caminos: ANGLE pasa por el lazo de ángulo; ACRO va directo al setpoint de rate. Un switch AUX elige cuál llega al PI. Todo lo que está después del selector es común a los dos modos.</p>
+  </header>
+
+  <div class="legend" aria-label="Leyenda">
+    <span><i class="sw"></i>Ya existe y está probado en vuelo</span>
+    <span><i class="sw chg"></i>Existe, hay que cambiar un valor</span>
+    <span><i class="sw new"></i>Nuevo para acro</span>
+    <span><i class="sw src"></i>Señal que solo ajusta un filtro</span>
+  </div>
+
+  <section class="fig">
+    <div class="fig-head">
+      <h2>Plan: ANGLE + ACRO</h2>
+      <p>El feedforward de rate y el I-term relax salen del setpoint ya elegido, así que también mejoran ANGLE.</p>
+    </div>
+    <div class="scroller" id="fig-acro"></div>
+  </section>
+
+  <div class="cols">
+    <div>
+      <h2>Qué se agrega</h2>
+      <ol>
+        <li><strong>Selector de modo (AUX).</strong> Hoy <code>fc_tasks.c</code> siempre llama al PID en ANGLE. El switch elige el setpoint: ANGLE queda como rescate. Al cambiar de modo se conserva el I y se reinicia el suavizado del FF, para que no haya golpe.</li>
+        <li><strong>Rates acro.</strong> <code>fc_rc.c</code> ya calcula <code>setpoint_dps</code> de roll y pitch, pero hoy no se usa. Falta una curva de rates con expo; para acro suave, unos 400–500 °/s al tope del stick en vez de 200.</li>
+        <li><strong>Feedforward de rate.</strong> Kf × d(setpoint)/dt sumado directo a la salida del PID, sin pasar por el error. Ganancia por eje y suavizado, porque ELRS manda un frame cada 3–4 ms. Ataca los 35–45 ms de retardo medidos.</li>
+        <li><strong>I-term relax.</strong> Cuando el setpoint cambia rápido, el I deja de integrar. Quita el rebote al terminar un giro.</li>
+        <li><strong>Airmode.</strong> Una vez despegado, el I sigue activo y la corrección mantiene toda su autoridad aunque el gas esté abajo. Hoy el I se borra por debajo del 15 % y el mixer reduce la corrección a la mitad en ralentí.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Qué queda igual</h2>
+      <ul>
+        <li>Lazo de ángulo: límite ±30°, Kθ = 5, FF de ángulo 0.5 y saturación ±150 °/s. Solo corre en ANGLE.</li>
+        <li>PI de rate a 2 kHz con las ganancias por eje de <code>pid.h</code>.</li>
+        <li>D sobre la medición con <code>d_scale</code> 1.0 y sus dos PT1 de 75 / 150 Hz.</li>
+        <li>Filtro RPM, notch dinámico y PT1 del gyro a 250 / 500 Hz.</li>
+        <li>Filtro complementario: sigue corriendo en acro, así el cambio a ANGLE tiene el ángulo listo.</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="fig">
+    <h2>Bloques y valores</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Bloque</th><th>Hoy</th><th>Con acro</th><th>Dónde</th></tr></thead>
+        <tbody>
+          <tr><td>Selector de modo <span class="tag new">nuevo</span></td><td>siempre ANGLE</td><td>switch AUX: ANGLE / ACRO</td><td><code>fc_rc.c</code>, <code>fc_tasks.c</code></td></tr>
+          <tr><td>Rates <span class="tag new">nuevo</span></td><td class="num">200 °/s, expo 0.3</td><td>curva con expo, ~400–500 °/s</td><td><code>fc_rc.c</code></td></tr>
+          <tr><td>FF de rate <span class="tag new">nuevo</span></td><td>no existe</td><td>Kf por eje, suavizado</td><td><code>pid.c</code></td></tr>
+          <tr><td>I-term relax <span class="tag new">nuevo</span></td><td>no existe</td><td>corta el I con setpoint rápido</td><td><code>pid.c</code></td></tr>
+          <tr><td>Airmode <span class="tag new">nuevo</span></td><td>I = 0 bajo 15 % de gas</td><td>I y autoridad con gas bajo</td><td><code>pid.c</code>, <code>mixer.c</code></td></tr>
+          <tr><td>Límite de la suma <span class="tag chg">cambio</span></td><td class="num">±25 % (yaw ±20 %)</td><td>revisar, ~40–50 %</td><td><code>pid.h</code></td></tr>
+          <tr><td>Límite de gas <span class="tag chg">cambio</span></td><td class="num">60 %</td><td>revisar</td><td><code>mixer.h</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Fuera del plan por ahora, porque sirven cuando se exige al máximo el motor: anti-gravity, TPA, dynamic idle y crash recovery. El modo de vuelo también se registra en los flags del blackbox.</p>
+  </section>
+</div>
+
+<script>
+{
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, txt) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt != null) e.textContent = txt;
+    return e;
+  };
+  const svg = el("svg", { viewBox: "0 0 1600 530", role: "img",
+    "aria-label": "Diagrama de bloques del lazo con modo ANGLE y ACRO, feedforward de rate, I-term relax y airmode" });
+  const defs = el("defs", {});
+  [["a", "ah"], ["s", "ahs"], ["c", "ahc"], ["n", "ahn"]].forEach(([k, c]) => {
+    const m = el("marker", { id: "m-" + k, viewBox: "0 0 10 10", refX: "9", refY: "5",
+      markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M0,0 L10,5 L0,10 z", class: c }));
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  const g = el("g", {});
+  svg.appendChild(g);
+
+  const cls = { s: "srcw", c: "chgw", n: "neww" };
+  const wire = (d, k) => g.appendChild(el("path", { d, class: cls[k] || "wire", "marker-end": "url(#m-" + (k || "a") + ")" }));
+  const line = (d, k) => g.appendChild(el("path", { d, class: cls[k] || "wire" }));
+  const text = (x, y, s, c, a) => g.appendChild(el("text", { x, y, class: c || "sig", "text-anchor": a || "start" }, s));
+  const dot = (x, y, c) => g.appendChild(el("circle", { cx: x, cy: y, r: 3.5, class: c || "node" }));
+  function block(x, cy, w, label, sub, c) {
+    const b = el("g", { class: "blk" + (c ? " " + c : "") });
+    b.appendChild(el("rect", { x, y: cy - 25, width: w, height: 50, rx: 6 }));
+    const mid = x + w / 2;
+    b.appendChild(el("text", { x: mid, y: sub ? cy - 3 : cy + 4, class: "lbl", "text-anchor": "middle" }, label));
+    if (sub) b.appendChild(el("text", { x: mid, y: cy + 13, class: "sub", "text-anchor": "middle" }, sub));
+    g.appendChild(b);
+  }
+  function sum(cx, cy, signs) {
+    g.appendChild(el("circle", { cx, cy, r: 14, class: "sum" }));
+    g.appendChild(el("path", { d: `M${cx - 6},${cy} H${cx + 6} M${cx},${cy - 6} V${cy + 6}`, class: "wire" }));
+    if (signs.left) text(cx - 24, cy - 8, signs.left, "sign");
+    if (signs.top) text(cx + 6, cy - 18, signs.top, "sign");
+    if (signs.bottom) text(cx + 6, cy + 30, signs.bottom, "sign");
+  }
+
+  const TOP = 42, AC = 62, FFA = 132, IR = 112, F = 210, D = 300, G = 395, A = 485;
+
+  /* ---- entrada del stick ---- */
+  text(6, F + 20, "stick");
+  line(`M8,${F} H30`);
+  dot(30, F);
+  wire(`M30,${F} H50`);
+
+  /* ---- camino ACRO (arriba) ---- */
+  line(`M30,${F} V${AC}`, "n");
+  wire(`M30,${AC} H190`, "n");
+  block(190, AC, 160, "Rates acro", "curva + expo · ~450 °/s", "new");
+  wire(`M350,${AC} H615 V${F - 25}`, "n");
+  text(470, AC - 8, "Ω acro", "sig", "middle");
+
+  /* ---- camino ANGLE ---- */
+  block(50, F, 80, "Límite ±30°", "stick × 30°");
+  line(`M130,${F} H138`);
+  dot(138, F);
+  wire(`M138,${F} H146`);
+  sum(160, F, { left: "+", bottom: "−" });
+  wire(`M174,${F} H190`);
+  block(190, F, 70, "Kθ = 5", "P de ángulo");
+  wire(`M260,${F} H371`);
+  sum(385, F, { left: "+", top: "+" });
+  wire(`M399,${F} H415`);
+  block(415, F, 110, "Sat ±150 °/s", "Ωref máx");
+  wire(`M525,${F} H560`);
+  text(542, F - 30, "ANGLE", "mode", "middle");
+  /* FF de ángulo (existe) */
+  line(`M138,${F} V${FFA}`);
+  wire(`M138,${FFA} H170`);
+  block(170, FFA, 100, "2 PT1 · 15 Hz", "suaviza el objetivo");
+  wire(`M270,${FFA} H290`);
+  block(290, FFA, 80, "d/dt × 0.5", "FF de ángulo");
+  wire(`M370,${FFA} H385 V${F - 14}`);
+
+  /* ---- selector ---- */
+  block(560, F, 110, "Modo (AUX)", "ANGLE / ACRO", "new");
+  text(624, AC + 50, "ACRO", "mode");
+
+  /* Ωref y ramas nuevas */
+  line(`M670,${F} H700`);
+  dot(700, F);
+  wire(`M700,${F} H716`);
+  text(684, F + 22, "Ωref", "sig", "middle");
+  line(`M700,${F} V${TOP}`, "n");
+  dot(700, IR, "noden");
+  wire(`M700,${IR} H765`, "n");
+  block(765, IR, 190, "I-term relax + airmode", "I sin rebote · I activo con gas bajo", "new");
+  wire(`M830,${IR + 25} V${F - 25}`, "n");
+  wire(`M700,${TOP} H920`, "n");
+  block(920, TOP, 150, "Kf · d/dt", "FF de rate · suavizado", "new");
+  wire(`M1070,${TOP} H1090 V${F - 14}`, "n");
+  text(1098, TOP + 50, "Ωff", "newTxt");
+
+  /* ---- lazo de rate ---- */
+  sum(730, F, { left: "+", bottom: "−" });
+  wire(`M744,${F} H765`);
+  block(765, F, 130, "Kp + Ki/s", "PI de rate · 2 kHz");
+  text(990, F - 10, "U_PI", "sig", "middle");
+  wire(`M895,${F} H1076`);
+  sum(1090, F, { left: "+", top: "+", bottom: "−" });
+  wire(`M1104,${F} H1125`);
+  block(1125, F, 100, "Sat ±25 %", "revisar → 40–50 %", "chg");
+  text(1235, F - 10, "τ", "sig", "middle");
+  wire(`M1225,${F} H1245`);
+  block(1245, F, 130, "Mezcla quad-X", "airmode · gas máx 60 %", "chg");
+  text(1318, 26, "thr", "sig");
+  wire(`M1310,30 V${F - 25}`);
+  wire(`M1375,${F} H1395`);
+  block(1395, F, 130, "ESC + motores", "DShot300 bidir · 6\"");
+  text(1560, F - 10, "Θ, Ω", "sig", "middle");
+  wire(`M1525,${F} H1595`);
+
+  /* ---- planta -> IMU ---- */
+  wire(`M1480,${F + 25} V${G - 25}`);
+  text(1488, F + 80, "Θ, Ω reales", "sub");
+  block(1390, G, 140, "IMU LSM6DSV16X", "8 kHz · DRDY PC2");
+
+  /* ---- cadena del gyro ---- */
+  wire(`M1390,${G} H1360`);
+  block(1200, G, 160, "Filtro RPM", "12 notches/eje · Q 5");
+  wire(`M1200,${G} H1170`);
+  block(1020, G, 150, "Notch dinámico", "SDFT · histéresis");
+  g.appendChild(el("path", { d: `M1130,${G - 25} C1130,${G - 56} 1060,${G - 56} 1060,${G - 25}`,
+    class: "wire", "marker-end": "url(#m-a)" }));
+  text(1095, G - 50, "mide el pico", "sub", "middle");
+  wire(`M1020,${G} H990`);
+  block(900, G, 90, "PT1 250 Hz", "gyro LPF1");
+  wire(`M900,${G} H870`);
+  block(780, G, 90, "PT1 500 Hz", "gyro LPF2");
+  line(`M780,${G} H760`);
+  dot(760, G);
+  text(768, G + 42, "Ωf", "sig");
+  g.appendChild(el("path", { d: `M1430,${F + 25} V${G - 60} H1280 V${G - 25}`, class: "srcw", "marker-end": "url(#m-s)" }));
+  text(1422, G - 68, "RPM medida ω1…ω4 · DShot bidireccional", "srcTxt", "end");
+
+  /* realimentación de rate */
+  wire(`M760,${G} H730 V${F + 14}`);
+  /* camino del D */
+  wire(`M760,${G} V${D} H790`);
+  block(790, D, 120, "LPF D 75 · 150 Hz", "2 PT1");
+  wire(`M910,${D} H935`);
+  block(935, D, 115, "Kd·s × 1.0", "D sobre la medición");
+  wire(`M1050,${D} H1090 V${F + 14}`);
+
+  /* ---- camino de ángulo ---- */
+  line(`M1480,${G + 25} V${A} H1360`);
+  text(1488, G + 70, "Ω sin filtrar + acel", "sub");
+  wire(`M1370,${A} H1360`);
+  block(1180, A, 180, "Filtro complementario", "τ 0.49 s · 1 kHz · acel 0.85–1.15 g");
+  wire(`M1180,${A} H1130`);
+  block(1010, A, 120, "Retención", "T = 1 ms");
+  text(560, A - 10, "Θh (solo lo usa ANGLE)", "sig", "middle");
+  wire(`M1010,${A} H160 V${F + 14}`);
+
+  document.getElementById("fig-acro").appendChild(svg);
+}
+</script>

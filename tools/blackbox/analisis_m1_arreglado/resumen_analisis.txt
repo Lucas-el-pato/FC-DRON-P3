@@ -1,0 +1,51 @@
+BB001: 3.4 s, throttle mediana 12% (max 27%), bateria 23.63->23.48 V
+  lazo: mediana 502 us, p99.9 524 us, >1 ms: 1 veces (max 21898 us)
+  motores media CH1..CH4 [288, 300, 303, 318], max 542 de 2047
+  (seguimiento y ruido con throttle >= 20%: 30% del log)
+  DShot bidir: respuesta valida en el ultimo frame CH1 99.8% CH2 100.0% CH3 100.0% CH4 100.0%; malas o ausentes 17 de ~27439 (0.06%)
+  giro del rotor con throttle >= 20 %: CH1 116 Hz CH2 128 Hz CH3 129 Hz CH4 117 Hz; filtro RPM (media) 123 Hz
+  notch dinamico: roll 86% activo ~565 Hz, pitch 92% activo ~515 Hz, yaw 100% activo ~187 Hz
+  CPU: mediana 43% (max 255%), cadena realtime p99 94 us (max 21583), motors_write4 p99 70 us (max 77)
+BB002: 31.9 s, throttle mediana 31% (max 45%), bateria 23.58->23.14 V
+  lazo: mediana 502 us, p99.9 521 us, >1 ms: 1 veces (max 21899 us)
+  motores media CH1..CH4 [465, 440, 462, 551], max 1462 de 2047
+  (seguimiento y ruido con throttle >= 20%: 88% del log)
+  roll  error rms  24.0 deg/s, retardo    36 ms, ruido filtrado >30 Hz  0.7 deg/s (pico 30 Hz), I media   21.8, D rms 10.2
+  pitch error rms  22.3 deg/s, retardo    43 ms, ruido filtrado >30 Hz  0.8 deg/s (pico 32 Hz), I media   12.6, D rms  9.7
+  yaw   error rms   3.8 deg/s, retardo   nan ms, ruido filtrado >30 Hz  0.3 deg/s (pico 30 Hz), I media  -23.5, D rms  0.0
+  DShot bidir: respuesta valida en el ultimo frame CH1 100.0% CH2 100.0% CH3 100.0% CH4 100.0%; malas o ausentes 40 de ~255445 (0.02%)
+  giro del rotor con throttle >= 20 %: CH1 148 Hz CH2 139 Hz CH3 146 Hz CH4 147 Hz; filtro RPM (media) 145 Hz
+  notch dinamico: roll 94% activo ~388 Hz, pitch 99% activo ~138 Hz, yaw 100% activo ~179 Hz
+  CPU: mediana 43% (max 255%), cadena realtime p99 95 us (max 21576), motors_write4 p99 70 us (max 91)
+  maniobra roll t=19.6s sp 114 -> sobrepaso +33%
+  maniobra roll t=27.9s sp 111 -> sobrepaso +11%
+  maniobra roll t=25.6s sp -80 -> sobrepaso +31%
+  maniobra pitch t=17.5s sp -99 -> sobrepaso +30%
+  maniobra pitch t=30.4s sp -89 -> sobrepaso +32%
+  maniobra pitch t=25.6s sp -72 -> sobrepaso +44%
+BB003: 18.3 s, throttle mediana 29% (max 42%), bateria 23.40->22.85 V
+  lazo: mediana 502 us, p99.9 523 us, >1 ms: 1 veces (max 21897 us)
+  motores media CH1..CH4 [436, 434, 422, 528], max 1575 de 2047
+  (seguimiento y ruido con throttle >= 20%: 80% del log)
+  roll  error rms  31.5 deg/s, retardo    33 ms, ruido filtrado >30 Hz  0.7 deg/s (pico 30 Hz), I media   17.9, D rms 15.9
+  pitch error rms  28.4 deg/s, retardo    48 ms, ruido filtrado >30 Hz  1.1 deg/s (pico 30 Hz), I media   22.0, D rms 17.9
+  yaw   error rms   8.5 deg/s, retardo    44 ms, ruido filtrado >30 Hz  0.4 deg/s (pico 169 Hz), I media  -22.4, D rms  0.0
+  DShot bidir: respuesta valida en el ultimo frame CH1 100.0% CH2 100.0% CH3 100.0% CH4 99.9%; malas o ausentes 45 de ~146499 (0.03%)
+  giro del rotor con throttle >= 20 %: CH1 138 Hz CH2 140 Hz CH3 137 Hz CH4 142 Hz; filtro RPM (media) 138 Hz
+  notch dinamico: roll 97% activo ~379 Hz, pitch 97% activo ~300 Hz, yaw 100% activo ~179 Hz
+  CPU: mediana 43% (max 255%), cadena realtime p99 96 us (max 21587), motors_write4 p99 70 us (max 81)
+  maniobra roll t=14.5s sp 150 -> sobrepaso +46%
+  maniobra roll t=10.5s sp 90 -> sobrepaso +37%
+  maniobra roll t=8.5s sp -56 -> sobrepaso +39%
+  maniobra pitch t=16.9s sp 98 -> sobrepaso +101%
+  maniobra pitch t=11.9s sp -53 -> sobrepaso +11%
+  maniobra pitch t=14.3s sp 46 -> sobrepaso +63%
+  maniobra yaw t=13.4s sp 62 -> sobrepaso +8%
+  maniobra yaw t=16.5s sp 60 -> sobrepaso +199%
+  maniobra yaw t=11.3s sp 39 -> sobrepaso +9%
+
+respuesta al escalon (pico / t50 / final):
+  BB002: roll 1.49/32ms/1.04 (n=48)  pitch 1.52/35ms/1.07 (n=51)
+  BB003: roll 1.46/31ms/1.09 (n=16)  pitch 1.57/33ms/1.06 (n=13)  yaw 1.29/64ms/1.06 (n=12)
+
+graficas en /home/hernan/FC-DRON-P3/tools/blackbox/analisis_m1_arreglado
