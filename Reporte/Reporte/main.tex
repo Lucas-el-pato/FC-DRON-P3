@@ -44,18 +44,18 @@
 \renewcommand{\abstractname}{Resumen Ejecutivo}
 \begin{abstract}
     \noindent El presente proyecto tiene como objetivo el diseño y desarrollo de un controlador de vuelo (flight controller, FC) para vehículos aéreos no tripulados (UAV) de ala rotatoria tipo multirrotor, con énfasis en la versatilidad funcional y la compatibilidad con ecosistemas de hardware comercial ampliamente adoptados en la industria.
-El sistema se centra en un microcontrolador STM32F405RGT6 de STMicroelectronics, basado en arquitectura ARM Cortex-M4 con unidad de punto flotante (FPU) a 168 MHz. Sobre él se desarrolló un firmware propio, inspirado en la arquitectura de Betaflight, que muestrea el giroscopio a 8 kHz, ejecuta un controlador en cascada (lazo externo de actitud y lazo interno PID de velocidad angular) a 2 kHz y filtra el ruido de los motores mediante un filtro RPM, alimentado con la velocidad real de cada motor obtenida por DShot300 bidireccional, y un notch dinámico. El firmware registra los datos de vuelo en una tarjeta microSD (\textit{blackbox}) a 1 kHz.
+El sistema se centra en un microcontrolador STM32F405RGT6 de STMicroelectronics, basado en arquitectura ARM Cortex-M4 con unidad de punto flotante (FPU) a 168 MHz. Sobre él se desarrolló un firmware propio, inspirado en la arquitectura de Betaflight, que muestrea el giroscopio a 8 kHz, ejecuta un controlador en cascada (lazo externo de actitud con feedforward y lazo interno PID de velocidad angular), con el esquema de Betaflight, a 2 kHz y filtra el ruido de los motores mediante un filtro RPM, alimentado con la velocidad real de cada motor obtenida por DShot300 bidireccional, y un notch dinámico. El firmware registra los datos de vuelo en una tarjeta microSD (\textit{blackbox}) a 1 kHz.
 En cuanto a la instrumentación embebida, el FC integra una unidad de medición inercial (IMU) de seis ejes, un sensor barométrico para la estimación de altitud, un magnetómetro como compás y un módulo GPS con interfaz UART. La arquitectura de comunicaciones incluye un receptor de radiocontrol ELRS (ExpressLRS) con protocolo CRSF, que además transporta la telemetría hacia la estación de tierra, y salidas de control de motores mediante DShot300 sobre cuatro canales. El diseño incorpora además una interfaz USB para configuración en tierra y soporte para un transmisor de video FPV analógico. Se desarrolló una estación de tierra web (GCS) que muestra en tiempo real la actitud, los motores, el estado del enlace, la batería, el estado del lazo de control y la posición del dron sobre un mapa. Se analizaron los paquetes de telemetría, su tamaño y su tasa, así como el margen del enlace de radio, que resultó ser el factor limitante, y se verificó el GPS en exteriores, con 12 satélites y un error de entre 1 y 2 m en la distancia al punto de partida.
-El factor de forma adoptado es de 40×40 mm, con agujeros de montaje M3 a separación estándar de 30×30 mm, lo que asegura la compatibilidad directa con ESC 4-en-1 y demás módulos del stack comercial. El PCB se implementa en seis capas con control de impedancia diferencial para USB y single-ended para SDIO. La estructura del dron se diseñó a partir del chasis Groover 280, con los brazos y la tapa inferior en una sola pieza impresa en PETG, soportes entre brazos para aumentar la rigidez y una masa de 154,85 g. A partir de ensayos en banco se modeló el motor y se estimó un empuje de 30,3 N por motor (unos 12,3 kgf en total), un 6 \% por encima del valor teórico. El controlador se probó sobre un mástil de tres grados de libertad, donde mostró buena velocidad de reacción y buena precisión aparente. Resta cuantificar la respuesta del PID, validar el filtro RPM y el notch dinámico, repetir la prueba del GPS en movimiento y en vuelo, y realizar el primer vuelo.
+El factor de forma adoptado es de 40×40 mm, con agujeros de montaje M3 a separación estándar de 30×30 mm, lo que asegura la compatibilidad directa con ESC 4-en-1 y demás módulos del stack comercial. El PCB se implementa en seis capas con control de impedancia diferencial para USB y single-ended para SDIO. La estructura del dron se diseñó a partir del chasis Groover 280, con los brazos y la tapa inferior en una sola pieza impresa en PETG, soportes entre brazos para aumentar la rigidez, y una masa de 154,85 g (635 g el dron completamente armado). A partir de ensayos en banco se modeló el motor y se estimó un empuje de 30,3 N por motor (unos 12,3 kgf en total, una relación empuje/peso cercana a 19), un 6 \% por encima del valor teórico. El controlador se probó sobre un mástil de tres grados de libertad, donde mostró buena velocidad de reacción y buena precisión aparente, y el último vuelo de prueba, realizado con las ganancias finales, fue exitoso. Resta cuantificar la respuesta del PID, validar el filtro RPM y el notch dinámico, y repetir la prueba del GPS en movimiento y en vuelo.
 \end{abstract}
 
 % 2. Abstract
 \renewcommand{\abstractname}{Abstract}
 \begin{abstract}
     \noindent This project aims to design and develop a flight controller (FC) for rotary-wing unmanned aerial vehicles (UAV) of the multirotor type, with emphasis on functional versatility and compatibility with commercially adopted hardware ecosystems.
-The system is centered around an STM32F405RGT6 microcontroller from STMicroelectronics, based on an ARM Cortex-M4 architecture with floating-point unit (FPU) at 168 MHz. A custom firmware inspired by the Betaflight architecture was developed on top of it: it samples the gyroscope at 8 kHz, runs a cascaded controller (outer attitude loop and inner PID angular-rate loop) at 2 kHz, and filters motor noise with an RPM filter, fed by the actual speed of each motor obtained through bidirectional DShot300, and a dynamic notch filter. The firmware logs flight data to a microSD card (\textit{blackbox}) at 1 kHz.
+The system is centered around an STM32F405RGT6 microcontroller from STMicroelectronics, based on an ARM Cortex-M4 architecture with floating-point unit (FPU) at 168 MHz. A custom firmware inspired by the Betaflight architecture was developed on top of it: it samples the gyroscope at 8 kHz, runs a cascaded controller following the Betaflight scheme (outer attitude loop with feedforward and inner PID angular-rate loop) at 2 kHz, and filters motor noise with an RPM filter, fed by the actual speed of each motor obtained through bidirectional DShot300, and a dynamic notch filter. The firmware logs flight data to a microSD card (\textit{blackbox}) at 1 kHz.
 Regarding embedded instrumentation, the FC integrates a six-axis inertial measurement unit (IMU), a barometric sensor for altitude estimation, a magnetometer as a compass, and a GPS module with a UART interface. The communication architecture includes an ELRS (ExpressLRS) radio control receiver using the CRSF protocol, which also carries the telemetry to the ground station, and motor control outputs via DShot300 over four channels. The design also includes a USB interface for ground configuration and support for an analog FPV video transmitter. A web-based ground control station (GCS) was developed that shows in real time the attitude, the motors, the link status, the battery, the control loop status and the position of the drone on a map. The telemetry packets, their size and rate, and the margin of the radio link, which turned out to be the limiting factor, were analyzed, and the GPS was verified outdoors, with 12 satellites and an error of 1 to 2 m in the distance to the starting point.
-The adopted form factor is 40×40 mm with M3 mounting holes at a standard 30×30 mm spacing, ensuring direct compatibility with 4-in-1 ESCs and other modules of the commercial stack. The PCB is implemented in six layers with differential impedance control for USB and single-ended impedance control for SDIO. The drone structure was designed from the Groover 280 frame, with the arms and the bottom plate printed as a single piece in PETG, supports between arms to increase stiffness, and a mass of 154.85 g. From bench tests the motor was modeled and a thrust of 30.3 N per motor (about 12.3 kgf in total) was estimated, 6 \% above the theoretical value. The controller was tested on a three-degree-of-freedom mast, where it showed a good reaction speed and apparently good accuracy. Quantifying the PID response, validating the RPM filter and the dynamic notch, repeating the GPS test in motion and in flight, and performing the first flight remain pending.
+The adopted form factor is 40×40 mm with M3 mounting holes at a standard 30×30 mm spacing, ensuring direct compatibility with 4-in-1 ESCs and other modules of the commercial stack. The PCB is implemented in six layers with differential impedance control for USB and single-ended impedance control for SDIO. The drone structure was designed from the Groover 280 frame, with the arms and the bottom plate printed as a single piece in PETG, supports between arms to increase stiffness, and a mass of 154.85 g (635 g for the fully assembled drone). From bench tests the motor was modeled and a thrust of 30.3 N per motor (about 12.3 kgf in total, a thrust-to-weight ratio close to 19) was estimated, 6 \% above the theoretical value. The controller was tested on a three-degree-of-freedom mast, where it showed a good reaction speed and apparently good accuracy, and the last test flight, performed with the final gains, was successful. Quantifying the PID response, validating the RPM filter and the dynamic notch, and repeating the GPS test in motion and in flight remain pending.
 \end{abstract}
 
 \tableofcontents
@@ -94,7 +94,7 @@ Implementar  y validar el Controlador de vuelo CORVUS a un dron de 6” con marc
 
 \begin{enumerate}
     \item  Vuelo Estable: Adquirir y filtrar las señales del sensor inercial (IMU) mediante algoritmos de estimación de actitud, implementar el bucle de control en tiempo real dentro de la FC CORVUS y sintonizar sus coeficientes (PID) para conseguir sustentación estacionaria (hover) sin oscilaciones, garantizando una respuesta amortiguada ante perturbaciones externas.
-    \item Diseñar un marco (frame) tipo True X de 6”: Diseñar una estructura geométrica simétrica que iguale los momentos de inercia en los ejes de alabeo (roll) y cabeceo (pitch), simplificando el modelo dinámico del vehículo para el controlador de vuelo.
+    \item Diseñar un marco (frame) tipo True X de 6”: Diseñar una estructura geométrica simétrica, con los cuatro motores a la misma distancia del centro, que dé una autoridad de control comparable en los ejes de roll y pitch, simplificando la mezcla de motores y el modelo dinámico del vehículo para el controlador de vuelo.
     \item Seleccionar e integrar motores brushless: Evaluar y seleccionar motores brushless con el KV y torque adecuados para trabajar de forma óptima y segura con la batería LiPo 6S, las hélices 6030 y el límite de corriente del ESC 4-en-1 de 45A.
     \item Selección del protocolo de telemetría: Evaluar y seleccionar el protocolo de comunicación de datos (p. ej. MAVLink, MSP o un protocolo propietario de bajo overhead) que optimice el ancho de banda, la velocidad de refresco y la integridad de las tramas enviadas desde la FC CORVUS hacia la Estación de Tierra (GS).
     \item Transmisión de Telemetría de datos: Configurar un enlace de comunicación descendente unidireccional o bidireccional entre la FC CORVUS y una estación de tierra (GCS), enviando en tiempo real las magnitudes críticas del vuelo: tensión/estado de la batería 6S, estimación de ángulos de inclinación (roll, pitch, yaw) e indicadores de salud de la placa de control.
@@ -360,11 +360,9 @@ Tras el ensamblado se requirió un retrabajo sobre la IMU LSM6DSV16X: las conexi
     \label{fig:brazo_soportes}
 \end{figure}
 
-La estructura tomó como referencia el Groover 280 v1.1 Quadcopter Frame, un chasis de configuración true X para hélices de 6 pulgadas con herencia de vuelo demostrada, modificado en esta versión y con numerosas uniones que le dan un carácter modular (la circunferencia de $\varnothing 152$~mm de la Figura~\ref{fig:base} representa la hélice). Su geometría simétrica iguala los momentos de inercia en los ejes de alabeo y cabeceo, lo que simplifica el modelo dinámico del vehículo y facilita la sintonización del controlador. El cuerpo ocupa $204{,}42 \times 203{,}17$~mm en planta y tiene 17,5~mm de alto, con 32 agujeros de $\varnothing 3$~mm para el montaje del stack, los motores y los accesorios.
+La estructura tomó como referencia el Groover 280 v1.1 Quadcopter Frame, un chasis de configuración true X para hélices de 6 pulgadas con herencia de vuelo demostrada, modificado en esta versión y con numerosas uniones que le dan un carácter modular (la circunferencia de $\varnothing 152$~mm de la Figura~\ref{fig:base} representa la hélice). Su geometría simétrica (el cuerpo mide $204{,}42 \times 203{,}17$~mm en planta) coloca los cuatro motores a la misma distancia del centro, lo que da una autoridad de control comparable en roll y pitch y simplifica la mezcla de los motores. Los momentos de inercia de la estructura en esos ejes son del mismo orden, aunque no idénticos (Tabla~\ref{tab:propiedades_sw}), por el cuerpo central alargado y los travesaños laterales, y el control los absorbe con ganancias propias para cada eje. El cuerpo ocupa $204{,}42 \times 203{,}17$~mm en planta y tiene 17,5~mm de alto, con 32 agujeros de $\varnothing 3$~mm para el montaje del stack, los motores y los accesorios.
 
-\paragraph{Cambios respecto de la versión anterior.} La primera versión estaba formada por piezas separadas: la base, la tapa inferior y los brazos. En esta versión se imprimió en \textbf{una sola pieza la tapa inferior junto con los brazos}, que se unieron para obtener mayor rigidez general. Además, ahora se utilizan \textbf{soportes entre brazos} (los travesaños laterales que se ven a ambos lados del cuerpo en la Figura~\ref{fig:base}): al vincular el brazo delantero con el trasero de cada lado forman una estructura cerrada que evita que cada brazo flexione y vibre de forma independiente, con lo que aumenta la rigidez y disminuyen las vibraciones de los motores que llegan a la IMU, que es lo que más degrada la estimación de actitud y el lazo de control. La pieza se imprimió en \textbf{PETG con relleno del 100\,\%}, material con buena resistencia a impactos y algo de amortiguamiento, adecuado para una estructura que debe soportar golpes y vibración.
-
-También se agregó una pieza nueva, el \textbf{acople para el apoyo de aterrizaje y para el mástil} (Figura~\ref{fig:brazo}): una placa de 2~mm de espesor y $78{,}43 \times 28{,}56$~mm con cuatro agujeros de $\varnothing 3$~mm y un pasaje central de $\varnothing 6$~mm, cuyo marco posterior de $59{,}41 \times 16{,}80$~mm tiene cuatro ménsulas en las esquinas para fijar el apoyo de aterrizaje y el mástil del GPS.
+\paragraph{Justificación del diseño.} El cuerpo y los brazos se imprimieron en \textbf{una sola pieza de PETG con relleno del 100\,\%}, lo que elimina las uniones entre ellos y aumenta la rigidez general, factor clave para que las vibraciones de los motores no degraden la medición de la IMU; el PETG aporta además resistencia a impactos y algo de amortiguamiento. Los \textbf{soportes entre brazos} (los travesaños laterales de la Figura~\ref{fig:base}) cierran la estructura y evitan que cada brazo flexione y vibre de forma independiente. Por último, el \textbf{acople para el apoyo de aterrizaje y el mástil} (Figura~\ref{fig:brazo}) se fija a los brazos mediante cuatro ménsulas en las esquinas y permite montar el tren de aterrizaje y el mástil del GPS.
 
 \begin{figure}[H]
     \centering
@@ -375,7 +373,7 @@ También se agregó una pieza nueva, el \textbf{acople para el apoyo de aterriza
 
 \begin{table}[htbp]
 \centering
-\caption{Propiedades físicas del ensamble estructural (SolidWorks, PETG 100\,\%)}
+\caption{Propiedades físicas de la estructura (SolidWorks, PETG 100\,\%, sin motores, batería ni electrónica)}
 \label{tab:propiedades_sw}
 \renewcommand{\arraystretch}{1.3}
 \small
@@ -389,48 +387,40 @@ Volumen & 150\,140~mm\textsuperscript{3} \\
 Área de superficie & 120\,785~mm\textsuperscript{2} \\
 Centro de masa (X, Y, Z) & 76,43;\ 125,36;\ 220,41~mm \\
 Momentos principales de inercia & $3{,}61\times10^{-4}$;\ $6{,}20\times10^{-4}$;\ $9{,}39\times10^{-4}$~kg\,m\textsuperscript{2} \\
+Relación entre el mayor y el menor momento en roll y pitch & 1,7 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-La estructura pesa 154,85~g, alrededor del 17\,\% de la masa total estimada del dron (900~g). El mayor momento de inercia ($9{,}39\times10^{-4}$~kg\,m\textsuperscript{2}) corresponde al eje vertical (guiñada), como es de esperar en una estructura plana, y los otros dos, de $3{,}61\times10^{-4}$ y $6{,}20\times10^{-4}$~kg\,m\textsuperscript{2}, a los ejes de alabeo y cabeceo; estos valores se usan como punto de partida para el modelo dinámico y la sintonización del controlador.
-
 \begin{figure}[H]
     \centering
-    \includegraphics[width=12cm, height=8cm, keepaspectratio]{estructura.jpeg}
-    \caption{Dron parcialmente montado sobre el chasis.}
-    \label{fig:estructura}
+    \includegraphics[height=10cm, keepaspectratio]{Dron_armado.png}
+    \caption{Dron CORVUS completamente armado.}
+    \label{fig:dron_armado}
 \end{figure}
 
 El ensamble se encuentra en fase de pruebas de resistencia y rigidez estructural. El objetivo de esta etapa es verificar que el chasis True~X sostenga el stack electrónico, los motores y la batería sin deformaciones excesivas ni holguras en las uniones, de modo que las vibraciones transmitidas a la IMU permanezcan dentro de un rango compatible con el control de vuelo.
 
-\subsection{Diseño Interfaz}
-En el diseño de la interfaz se tiene en cuenta el Giroscopio, acelerómetro, magnetómetro y barómetro, para tener una visualizacion de la orientación del dron con datos en tiempo real.
+\subsection{Diseño de la interfaz y lógica de comunicación (GCS)}
+\label{sec:gcs}
+La interfaz es una estación de tierra web (GCS) que muestra al dron \textbf{en vuelo}, a través del propio enlace de radio. En su diseño se tienen en cuenta el giroscopio, el acelerómetro, el magnetómetro y el barómetro, para tener una visualización de la orientación del dron con datos en tiempo real, y además el GPS, la batería, los motores, el estado del enlace y el estado del lazo de control.
 
-La interfaz es una estación de tierra web (GCS) que recibe la telemetría del dron en vuelo a través del enlace ELRS y la muestra en tiempo real; su funcionamiento se describe en la sección siguiente. Las Figuras~\ref{fig:gcs_general} a~\ref{fig:gcs_sistema} muestran su aspecto actual.
+\subsubsection{Lógica de comunicación}
+Los datos recorren la siguiente cadena, desde el controlador de vuelo hasta el navegador:
+\begin{center}
+\small
+FC (\texttt{fc\_telem.c}) $\xrightarrow{\text{UART4 CRSF}}$ RX ELRS $\xrightarrow{\text{radio 2,4 GHz}}$ TX ELRS $\rightarrow$ EdgeTX $\xrightarrow{\text{USB VCP}}$ \texttt{app.py} $\rightarrow$ navegador
+\end{center}
+\begin{enumerate}
+    \item \textbf{Controlador de vuelo.} El firmware empaqueta cada magnitud en su propio tipo de frame CRSF, con su propia tasa (la actitud a 20~Hz, el GPS a 1~Hz, etc.), y los entrega al receptor por el UART4.
+    \item \textbf{Enlace ELRS.} El receptor reenvía los frames al módulo transmisor del Radiomaster Pocket por el enlace de radio de 2,4~GHz. La capacidad de este enlace es el límite de la telemetría (Sección~\ref{sec:telemetria}). ELRS agrega además sus propias estadísticas de enlace (LQ, RSSI y SNR de subida y de bajada).
+    \item \textbf{Radio y USB.} La radio se configura en EdgeTX con \textit{USB-VCP = Telem Mirror}, de modo que reenvía por USB todos los frames CRSF que recibe del dron.
+    \item \textbf{Servidor.} Un servidor en Python (Flask) abre ese puerto serie, decodifica los frames con verificación de CRC8 (\texttt{crsf\_link.py}), mantiene el último valor de cada magnitud, la tasa real de cada tipo de frame y series cortas para los gráficos, y los publica al navegador mediante \textit{Server-Sent Events} cada 100~ms.
+    \item \textbf{Navegador.} La página muestra los datos en tarjetas que se actualizan en tiempo real y marca como antiguos los que dejan de llegar.
+\end{enumerate}
+El servidor incluye además una fuente simulada (\texttt{--source sim}) que genera frames con el mismo formato byte a byte que el firmware, útil para probar la interfaz sin hardware.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{GCS_general.png}
-    \caption{GCS, vista general: estado de armado, modo, calidad del enlace, batería y altura; actitud, radio, motores, enlace ELRS con las tasas de cada frame, batería y altura.}
-    \label{fig:gcs_general}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{GCS_mapa_gps.png}
-    \caption{GCS, tarjeta GPS / Mapa y gráficos del PID (consigna contra giroscopio).}
-    \label{fig:gcs_mapa}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{GCS_sistema.png}
-    \caption{GCS, estado del sistema, lazo de control y scheduler, registro en microSD (blackbox) y ESC.}
-    \label{fig:gcs_sistema}
-\end{figure}
-
-\subsection{Implementación del GPS}
+\subsubsection{Implementación del GPS}
 El controlador integra el módulo GPS HGLRC M100, basado en el receptor u-blox MAX-M10M, conectado al microcontrolador por el puerto \texttt{USART3} (PB10 = TX, PB11 = RX) a 115\,200~baud, 8N1. El módulo transmite sentencias NMEA con su configuración de fábrica (1~Hz), por lo que el pin TX del microcontrolador no se utiliza por ahora.
 
 \paragraph{Recepción no bloqueante.} El \texttt{USART3\_RX} no dispone de un stream DMA libre en el STM32F405 (\texttt{DMA1\_Stream1} está ocupado por DShot), por lo que cada byte se recibe por interrupción \texttt{RXNE} y se almacena en un buffer circular de 512~bytes. A 115\,200~baud llegan como máximo $\approx 11{,}5$~kB/s (un byte cada $\approx 87$~\textmu s), de modo que el buffer aguanta $\approx 44$~ms sin ser vaciado. La interrupción tiene prioridad NVIC 6, numéricamente mayor que la del gyro (EXTI2, prioridad 5), de forma que el GPS nunca retrasa la lectura de la IMU. El buffer se vacía en una tarea lenta del planificador (\texttt{gps\_process}) que corre cada 20~ms con prioridad 2; en cada pasada hay como máximo $\approx 230$~bytes por procesar, es decir, el buffer tiene un margen de $\approx 2{,}2\times$ sobre el peor caso.
@@ -446,25 +436,48 @@ Las coordenadas se almacenan como enteros en grados$\times 10^{7}$, la velocidad
 
 \paragraph{Salida hacia la estación de tierra.} El FC reenvía la posición por el enlace de telemetría como un frame CRSF estándar \texttt{0x02} (GPS) a 1~Hz: latitud y longitud (grados$\times 10^{7}$), velocidad (km/h$\times 10$), rumbo (grados$\times 100$), altitud (m $+1000$) y número de satélites. Se envía a 1~Hz porque el MAX-M10M entrega 1~Hz y un envío más rápido solo repetiría el mismo punto. Mientras no hay fix se envía latitud = longitud = 0, pero se mantiene el número de satélites para que la estación de tierra pueda verificar que el GPS está vivo.
 
-\subsection{Interfaz gráfica de la estación de tierra (GCS)}
-Se desarrolló una estación de tierra web (Figuras~\ref{fig:gcs_general} a~\ref{fig:gcs_sistema}) que muestra al dron \textbf{en vuelo}, a través del propio enlace de radio. La cadena de datos es:
-\begin{center}
-\small
-FC (\texttt{fc\_telem.c}) $\xrightarrow{\text{UART4 CRSF}}$ RX ELRS $\xrightarrow{\text{radio 2,4 GHz}}$ TX ELRS $\rightarrow$ EdgeTX $\xrightarrow{\text{USB VCP}}$ \texttt{app.py} $\rightarrow$ navegador
-\end{center}
-La radio (Radiomaster Pocket) se configura en EdgeTX con \textit{USB-VCP = Telem Mirror}, de modo que reenvía por USB todos los frames CRSF que recibe del dron. Un servidor en Python (Flask) abre ese puerto serie, decodifica los frames con verificación de CRC8 (\texttt{crsf\_link.py}), mantiene el último valor de cada magnitud, la tasa real de cada tipo de frame y series cortas para los gráficos, y los publica al navegador mediante \textit{Server-Sent Events} cada 100~ms. También incluye una fuente simulada (\texttt{--source sim}) que genera frames con el mismo formato byte a byte que el firmware, útil para probar la GUI sin hardware. La interfaz presenta las siguientes tarjetas:
+\subsubsection{Diseño de la interfaz}
+La interfaz se organiza en tarjetas, una por cada grupo de datos. Las Figuras~\ref{fig:gcs_general} a~\ref{fig:gcs_sistema} muestran su aspecto actual.
 \begin{itemize}
     \item \textbf{Actitud}: horizonte artificial con roll, pitch y yaw (frame 0x1E).
     \item \textbf{Radio / RC}: posición de los sticks, throttle y edad del último frame RC.
     \item \textbf{Motores (DShot)}: valor de los cuatro motores en barras y gráfico temporal.
     \item \textbf{Enlace ELRS}: LQ y RSSI de subida y de bajada, SNR, modo RF y potencia, y una tabla con la tasa real (Hz) de cada tipo de frame frente a la tasa que envía el firmware, con su antigüedad. Esta tabla permite verificar cuánto de lo enviado llega realmente.
     \item \textbf{Batería, Altura / Vario y ESC}: tensión, corriente, consumo, altura relativa, velocidad vertical, RPM y temperaturas.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{GCS_general.png}
+    \caption{GCS, vista general: estado de armado, modo, calidad del enlace, batería y altura; actitud, radio, motores, enlace ELRS con las tasas de cada frame, batería y altura.}
+    \label{fig:gcs_general}
+\end{figure}
+
+\begin{itemize}
     \item \textbf{GPS / Mapa}: mapa Leaflet con teselas de OpenStreetMap, recorrido (hasta 1800 puntos, $\approx 30$~min a 1~Hz), punto \textit{home} fijado en el primer fix, distancia a \textit{home}, satélites, velocidad, altitud, rumbo y coordenadas. La flecha del dron sigue el yaw de la brújula mientras el magnetómetro esté en uso y sano; en caso contrario usa el rumbo GPS, atenuado por debajo de 1,5~m/s. Sin conexión a internet se sigue viendo el recorrido, aunque no el mapa base.
     \item \textbf{PID}: setpoint contra gyro filtrado de roll, pitch y yaw, y salida del PID.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{GCS_mapa_gps.png}
+    \caption{GCS, tarjeta GPS / Mapa y gráficos del PID (consigna contra giroscopio).}
+    \label{fig:gcs_mapa}
+\end{figure}
+
+\begin{itemize}
     \item \textbf{Sistema, Lazo / scheduler y Blackbox}: banderas de estado (armado, failsafe, calibración, sensores), tiempos máximos del lazo, muestras perdidas, errores del DMA de la IMU y estado del registro en microSD.
 \end{itemize}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{GCS_sistema.png}
+    \caption{GCS, estado del sistema, lazo de control y scheduler, registro en microSD (blackbox) y ESC.}
+    \label{fig:gcs_sistema}
+\end{figure}
+
 \subsection{Enlace de telemetría: paquetes, tasas y margen}
+\label{sec:telemetria}
 \subsubsection{Enlace de subida y de bajada}
 El enlace entre el controlador de vuelo y el receptor ELRS es un UART (UART4, PA0/PA1) a 420\,000~baud, 8N1, es decir 10~bits por byte y una capacidad de $42\,000$~B/s en \textbf{cada sentido} (los pines TX y RX son independientes). Todos los frames usan el formato CRSF: \texttt{[sync][len][type][payload][CRC8]}, de modo que el tamaño total de un frame estándar es \textit{payload}\,$+4$~bytes y el de un frame extendido (tipos $\ge$ 0x28, con destino y origen) es \textit{payload}\,$+6$~bytes; el máximo de CRSF es 64~bytes por frame.
 \begin{itemize}
@@ -580,6 +593,110 @@ Link statistics (ELRS) & -- & 4,2 \\
 \paragraph{Nota.} Los 5~bytes por paquete de bajada se obtienen del formato OTA4 de ExpressLRS (8~bytes menos 3 de cabecera y CRC); no se verificó en el código de ExpressLRS cómo se fragmentan los frames CRSF en esos paquetes, por lo que la capacidad es una estimación teórica. En este proyecto el emisor es el Radiomaster Pocket, cuyo módulo ELRS 2,4~GHz es interno; la \textit{packet rate} y el \textit{Telem Ratio} se leen y se cambian desde el script Lua de ELRS en EdgeTX (opciones \textit{Packet Rate} y \textit{Telem Ratio}) y deben confirmarse allí, ya que de ellos depende la fila aplicable de la Tabla~\ref{tab:margen_radio}. Además, la tasa efectivamente recibida se puede verificar con la tabla de ``Frame rates'' de la tarjeta \textit{Enlace ELRS} del GCS.
 
 % 8. Costos
+\subsection{Diseño de control}
+\label{sec:diseno_control}
+
+\subsubsection{Justificación: el esquema de control de Betaflight}
+El control del vehículo se implementó con el mismo esquema que utiliza Betaflight en su modo de vuelo estabilizado (\textit{ANGLE}) \cite{ref8}, que es el estándar de facto en controladores de vuelo para multirrotores y cuenta con una enorme base de vuelos reales. Se trata de un control en cascada con dos lazos: un lazo externo de ángulo, proporcional, que convierte el ángulo pedido por el piloto en una velocidad angular de referencia, y un lazo interno de velocidad angular con un controlador PID. A este esquema se le agrega el \textit{feedforward} de ángulo (\texttt{angle\_feedforward}) de las versiones recientes de Betaflight. El firmware del controlador CORVUS reimplementa estas funciones, con las mismas estructuras, el mismo escalado de las ganancias y los mismos valores iniciales, de modo que las ganancias y los criterios de ajuste de Betaflight son directamente aplicables.
+
+Esta estructura en cascada resulta adecuada para un multirrotor por las siguientes razones:
+\begin{itemize}
+    \item Cada lazo usa la medición más rápida disponible: el giroscopio (8~kHz) para la velocidad angular y el ángulo estimado (1~kHz) para el lazo externo.
+    \item El lazo interno rechaza las perturbaciones (vibraciones, diferencias de empuje, ráfagas) antes de que se manifiesten en el ángulo.
+    \item El lazo externo solo necesita una acción proporcional, porque el lazo interno ya contiene un integrador que elimina el error en régimen.
+    \item Al limitar la velocidad angular de referencia se acota la velocidad máxima de giro del vehículo.
+    \item La separación de escalas de tiempo entre ambos lazos permite diseñarlos y ajustarlos por separado.
+\end{itemize}
+
+\subsubsection{Diagrama de bloques}
+La Figura~\ref{fig:diagrama_control} muestra los lazos de control para un eje (roll o pitch), el \textit{feedforward}, el mezclador y la realimentación de los sensores. El diagrama también se entrega en formato draw.io (\texttt{Diagrama\_control.drawio}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{Diagrama_control.png}
+    \caption{Diagrama de bloques de los lazos de control: lazo de ángulo con \textit{feedforward} (externo), PID de velocidad angular (interno), mixer y realimentación de la IMU con la cadena de filtros.}
+    \label{fig:diagrama_control}
+\end{figure}
+
+El funcionamiento, siguiendo el camino de la señal, es el siguiente:
+\begin{enumerate}
+    \item \textbf{Ángulo objetivo.} El stick de roll o de pitch ($x \in [-1, 1]$) se convierte en un ángulo objetivo $\theta^{*} = x\,\theta_{\max}$, con $\theta_{\max} = 30^\circ$.
+    \item \textbf{Lazo de ángulo (externo).} Se compara $\theta^{*}$ con el ángulo estimado $\theta$, que proviene de un filtro complementario que fusiona el giroscopio y el acelerómetro ($\tau = 0{,}49$~s, a 1~kHz). El error se multiplica por $K_\theta = 5$~(°/s)/°, de modo que el lazo de ángulo se comporta como un sistema de primer orden con constante de tiempo $1/K_\theta = 0{,}2$~s.
+    \item \textbf{Feedforward de ángulo.} A la salida del lazo de ángulo se suma la velocidad con que se mueve el ángulo objetivo, $K_{ff}\,\mathrm{d}\tilde{\theta}^{*}/\mathrm{d}t$ con $K_{ff} = 0{,}5$. De esta forma el lazo de velocidad empieza a girar apenas el piloto mueve el stick, sin esperar a que el error de ángulo crezca, lo que compensa el retardo del lazo interno. Se deriva el objetivo y no el ángulo medido, por lo que con el stick quieto vale cero y no agrega ruido del giroscopio. Como los frames de ELRS llegan en escalones cada 3 a 4~ms, el objetivo se suaviza antes de derivarlo con dos filtros PT1 de 15~Hz.
+    \item \textbf{Límite de velocidad.} La suma se limita a $\pm 150$~°/s y da la velocidad angular de referencia $\omega^{*}$.
+    \item \textbf{PID de velocidad angular (interno).} El error $e = \omega^{*} - \omega_f$ se calcula con la velocidad angular del giroscopio ya filtrada, $\omega_f$. La acción proporcional es $K_p\,e$; la integral, $K_i \int e\,\mathrm{d}t$, solo se acumula cuando el throttle supera el 20\,\% (se apaga y se borra por debajo del 15\,\%, con histéresis) y está limitada; y la derivativa se aplica sobre la medición, $-K_d\,\mathrm{d}\omega_f/\mathrm{d}t$, filtrada con dos PT1 de 75 y 150~Hz, para no amplificar los saltos del setpoint ni el ruido de los motores.
+    \item \textbf{Salida.} La suma de los tres términos se limita a $\pm 250$ (el 25\,\% del rango del motor; $\pm 200$ en yaw) y se entrega al mezclador, que la combina con el throttle del piloto y calcula el valor de cada uno de los cuatro motores (configuración quad-X), enviado por DShot300 bidireccional a 2~kHz.
+    \item \textbf{Realimentación.} La IMU mide el giroscopio y el acelerómetro. El giroscopio atraviesa una cadena de filtros (filtro RPM, notch dinámico y dos PT1 de 250 y 500~Hz) antes de entrar al PID. El filtro RPM usa la velocidad real de cada motor (eRPM) que devuelven los ESC por DShot bidireccional.
+\end{enumerate}
+El eje de yaw no tiene lazo de ángulo: la velocidad angular de referencia sale directamente del stick (150~°/s) y entra al mismo PID de velocidad angular.
+
+Las ecuaciones del control de cada eje de roll y pitch son:
+\begin{align}
+\omega^{*} &= \mathrm{sat}_{\pm 150}\!\left[\, K_\theta\,(\theta^{*} - \theta) + K_{ff}\,\frac{\mathrm{d}\tilde{\theta}^{*}}{\mathrm{d}t} \right] \\
+u &= \mathrm{sat}_{\pm 250}\!\left[\, K_p\,e + K_i \int e\,\mathrm{d}t - K_d\,\frac{\mathrm{d}\omega_f}{\mathrm{d}t} \right], \qquad e = \omega^{*} - \omega_f
+\end{align}
+donde $\tilde{\theta}^{*}$ es el ángulo objetivo suavizado. La salida $u$ se divide por 1000 para obtener la corrección de cada motor como fracción de su rango.
+
+\subsubsection{Obtención de los valores de los controladores}
+Los valores se obtuvieron en tres pasos: partir de los valores de Betaflight, ajustar el escalado y los filtros con los registros del \textit{blackbox}, y agregar el \textit{feedforward}.
+
+\paragraph{Valores de partida.} Las ganancias P, I y D de cada eje se tomaron de los valores por defecto de Betaflight 4.4, y se aplicó el mismo escalado a unidades internas que usa su código ($0{,}032029$ para P, $0{,}244381$ para I y $0{,}000529$ para D). La ganancia del lazo de ángulo es la de Betaflight (\texttt{angle\_p\_gain} = 50, equivalente a $K_\theta = 5$~(°/s)/°). El ángulo máximo se fijó en 30°, valor conservador para las primeras pruebas, y los límites de la suma de los términos y del integral se fijaron en 250 y 150, respectivamente.
+
+\paragraph{Ajuste con el blackbox.} Para las primeras pruebas se redujeron todas las ganancias con un multiplicador maestro ($\mathrm{PID\_GAIN\_SCALE}$) de 0,5, que luego se subió a 0,6. Con los registros del \textit{blackbox} (respuesta al escalón, espectro del ruido y temperatura de los motores) se ajustó además el factor del término D (\textit{D-scale}), que amplifica el ruido de los motores: se partió de 0,5, se subió a 0,8 y finalmente a 1,0. Con 0,5 la relación entre D y P era de 0,44, la mitad que la de Betaflight, y el sobrepaso de la respuesta al escalón era mayor que el deseado; con 1,0 la relación D/P es de 0,89, igual que en Betaflight, y los motores se mantienen fríos, lo que indica que el ruido que llega al término D es bajo gracias a los filtros. Una vez incorporados el filtro RPM y el notch dinámico, que eliminan la vibración de los motores, se subieron los pasabajos del giroscopio de 150 a 250~Hz y de 300 a 500~Hz, reduciendo el retardo que introducen en el lazo.
+
+\paragraph{Feedforward.} Con las ganancias anteriores, los registros mostraron un sobrepaso del ángulo ante escalones del stick, producido por el retardo del lazo de velocidad. Se agregó el \textit{feedforward} de ángulo con ganancia 0,5, valor intermedio que reduce ese retardo sin llegar a la compensación completa (ganancia 1,0). El suavizado del objetivo se fijó en dos PT1 de 15~Hz, con un retardo de unos 20~ms, menor que los 80~ms de Betaflight, y se verificó con los registros del \textit{blackbox}.
+
+\paragraph{Valores finales.} Las Tablas~\ref{tab:control_valores} y~\ref{tab:control_ganancias} resumen los parámetros vigentes. Con estos valores se realizó el último vuelo de prueba, que fue exitoso.
+
+\begin{table}[htbp]
+\centering
+\caption{Parámetros de los lazos de control}
+\label{tab:control_valores}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{@{}l r@{}}
+\toprule
+\rowcolor{gray!20}
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Ángulo máximo $\theta_{\max}$ & $30^\circ$ \\
+Ganancia del lazo de ángulo $K_\theta$ & 5 (°/s)/° \\
+Ganancia del \textit{feedforward} $K_{ff}$ & 0,5 \\
+Suavizado del \textit{feedforward} & 2 PT1 de 15~Hz \\
+Límite de la velocidad angular de referencia & $\pm 150$~°/s \\
+Multiplicador maestro de P, I y D & 0,6 \\
+Factor del término D (\textit{D-scale}) & 1,0 \\
+Filtros del término D & 2 PT1 de 75 y 150~Hz \\
+Activación del integral (histéresis de throttle) & > 20\,\% (se apaga < 15\,\%) \\
+Límite del integral & 150 \\
+Límite de la suma del PID (roll, pitch / yaw) & 250 / 200 \\
+Frecuencia del PID y de los motores & 2~kHz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Ganancias del PID de velocidad angular: valores de Betaflight y ganancias efectivas del firmware (con el multiplicador maestro 0,6 y D-scale 1,0)}
+\label{tab:control_ganancias}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+\rowcolor{gray!20}
+ & \multicolumn{3}{c}{\textbf{Betaflight}} & \multicolumn{3}{c}{\textbf{Efectivas}} \\
+\rowcolor{gray!20}
+\textbf{Eje} & \textbf{P} & \textbf{I} & \textbf{D} & $K_p$ & $K_i$ & $K_d$ \\
+\midrule
+Roll & 45 & 80 & 40 & 0,865 & 11,7 & $1{,}27\times10^{-2}$ \\
+Pitch & 47 & 84 & 46 & 0,903 & 12,3 & $1{,}46\times10^{-2}$ \\
+Yaw & 45 & 80 & 0 & 0,865 & 11,7 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las ganancias efectivas son las que multiplican al error en °/s, con la salida expresada en las unidades del mezclador antes de dividirla por 1000.
+
 \section{Componentes}
 \subsection{Selección de los motores}
 
@@ -737,7 +854,7 @@ T(100\,\text{\%}) &= 4.26\times10^{-3}\cdot 100^{1.93} \approx 30.3\ \text{N}
 \end{align*}
 El exponente cercano a 2 es consistente con la ecuación~\eqref{eq:thrust}. Con otro criterio de ajuste (raíz cuadrada del empuje lineal con el throttle) el resultado es 31.0~N, es decir, el valor extrapolado es robusto al modelo elegido, dentro de $\approx 2\,\text{\%}$.
 
-\paragraph{Comparación con el valor teórico.} La Tabla~\ref{tab:comparacion_empuje} compara ambos resultados y calcula cuánta carga podría levantar el dron, tomando una masa del dron de \SI{900}{\gram} (sección anterior) y $g = 9.81~\text{m/s}^2$. El margen del 2:1 corresponde a la relación empuje/peso mínima habitual para mantener control en vuelo, es decir, que el dron levante la carga con el 50\,\% del empuje máximo.
+\paragraph{Comparación con el valor teórico.} La Tabla~\ref{tab:comparacion_empuje} compara ambos resultados y calcula cuánta carga podría levantar el dron, tomando la masa del dron completamente armado, \SI{635}{\gram}, y $g = 9.81~\text{m/s}^2$. El margen del 2:1 corresponde a la relación empuje/peso mínima habitual para mantener control en vuelo, es decir, que el dron levante la carga con el 50\,\% del empuje máximo.
 
 \begin{table}[htbp]
 \centering
@@ -754,14 +871,14 @@ Empuje por motor [N] & 28.55 & 30.3 & $+6.0\,\text{\%}$ \\
 Empuje por motor [gf] & 2910 & 3086 & $+6.0\,\text{\%}$ \\
 Empuje total, 4 motores [kgf] & 11.64 & 12.34 & $+6.0\,\text{\%}$ \\
 $C_T$ equivalente (a 600~rps) & 0.120 & 0.127 & \\
-Relación empuje/peso (dron de 0.9~kg) & 12.9 & 13.7 & \\
-Carga máxima a 100\,\% de empuje [kg] & 10.7 & 11.4 & \\
-Carga con margen 2:1 (50\,\% del empuje) [kg] & 4.9 & 5.3 & \\
+Relación empuje/peso (dron de 0.635~kg) & 18.3 & 19.4 & \\
+Carga máxima a 100\,\% de empuje [kg] & 11.0 & 11.7 & \\
+Carga con margen 2:1 (50\,\% del empuje) [kg] & 5.2 & 5.5 & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Con el modelo real, los cuatro motores generan unos \textbf{12.3~kgf} de empuje total, de modo que el dron (0.9~kg) podría elevar una carga adicional de hasta $\approx 11.4$~kg a máxima potencia y de $\approx 5.3$~kg conservando un margen 2:1 (el valor teórico predice 10.7~kg y 4.9~kg, respectivamente). Para sostener el dron en vuelo estacionario sin carga se necesitan $0.9 \times 9.81/4 = 2.21$~N por motor, que según el modelo corresponde a un throttle de $\approx 26\,\text{\%}$.
+Con el modelo real, los cuatro motores generan unos \textbf{12.3~kgf} de empuje total, de modo que el dron (0.635~kg) podría elevar una carga adicional de hasta $\approx 11.7$~kg a máxima potencia y de $\approx 5.5$~kg conservando un margen 2:1 (el valor teórico predice 11.0~kg y 5.2~kg, respectivamente). Para sostener el dron en vuelo estacionario sin carga se necesitan $0.635 \times 9.81/4 = 1.56$~N por motor, que según el modelo corresponde a un throttle de $\approx 21\,\text{\%}$.
 
 \paragraph{Limitaciones.}
 \begin{itemize}
@@ -791,26 +908,36 @@ I_{\text{pico}} = 1.3 \times 120 = \SI{156}{\ampere}
 
 \subsection{Consumo y autonomía estimada}
 
-En régimen de crucero, un \textit{frame} de \SI{6}{in} con una masa aproximada 
-de \SI{900}{\gram} equipado con los motores Xing E-Pro 2306 de 
-\SI{1700}{\kilo\volt} presenta un consumo global comprendido entre 
-\SIrange{20}{30}{\ampere}. La autonomía estimada con una batería de 
-\SI{1300}{\milli\ampere\hour} se resume en la Tabla~\ref{tab:autonomia}.
+La estimación se hace a partir de la masa medida del dron completamente armado, \SI{635}{\gram}. En vuelo estacionario cada hélice debe generar $T = 0.635 \times 9.81/4 = \SI{1.56}{\newton}$. Con el área total de los cuatro discos ($A = 4\,\pi D^{2}/4 = \SI{0.0730}{\meter\squared}$, con $D = \SI{0.1524}{\meter}$), la potencia ideal de la teoría del momento resulta:
+
+\begin{equation}
+P_{\text{ideal}} = \frac{T_{\text{total}}^{3/2}}{\sqrt{2\,\rho\,A}} = \frac{(6.23)^{3/2}}{\sqrt{2 \times 1.225 \times 0.0730}} \approx \SI{36.8}{\watt}
+\end{equation}
+
+La potencia eléctrica es mayor por el rendimiento real de la hélice, del motor y del ESC. Con un rendimiento global entre 35\,\% y 55\,\% (valores típicos de hélices pequeñas) se requieren entre \SI{67}{\watt} y \SI{105}{\watt}, es decir, entre \SI{3.0}{\ampere} y \SI{4.7}{\ampere} con la batería 6S a su tensión nominal de \SI{22.2}{\volt}. Sumando el consumo de la electrónica de a bordo ($\approx \SI{0.3}{\ampere}$), el vuelo estacionario consume entre \SI{3.3}{\ampere} y \SI{5}{\ampere}. Para los demás perfiles se supone una corriente media de aproximadamente 1 a 1.5, 2 a 3 y 4 a 6 veces la de vuelo estacionario. La autonomía se calcula con el 80\,\% de la capacidad de la batería de \SI{1300}{\milli\ampere\hour} (\SI{1.04}{\ampere\hour}), para no descargarla por debajo del límite seguro:
+\begin{equation}
+t = \frac{0.8 \times C}{I_{\text{media}}}
+\end{equation}
+El resultado se resume en la Tabla~\ref{tab:autonomia}.
 
 \begin{table}[htbp]
 \centering
-\caption{Autonomía estimada según el perfil de vuelo.}
+\caption{Consumo y autonomía estimados según el perfil de vuelo (dron de \SI{635}{\gram}).}
 \label{tab:autonomia}
-\begin{tabular}{@{}ll@{}}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-\textbf{Perfil de vuelo} & \textbf{Autonomía estimada} \\
+\rowcolor{gray!20}
+\textbf{Perfil de vuelo} & \textbf{Corriente media} & \textbf{Autonomía estimada} \\
 \midrule
-Vuelo eficiente / \textit{long range} & \SIrange{5}{7}{\minute} \\
-Vuelo mixto (crucero y maniobras)     & \SIrange{4}{5}{\minute} \\
-Vuelo agresivo                        & \SIrange{3}{4}{\minute} \\
+Vuelo eficiente / \textit{long range} & \SIrange{4}{6}{\ampere}   & \SIrange{10}{15}{\minute} \\
+Vuelo mixto (crucero y maniobras)     & \SIrange{8}{12}{\ampere}  & \SIrange{5}{8}{\minute} \\
+Vuelo agresivo                        & \SIrange{15}{25}{\ampere} & \SIrange{2.5}{4}{\minute} \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Se trata de una estimación teórica: el rendimiento global y los factores de cada perfil son supuestos, y no se midió todavía la corriente de la batería en vuelo. La corriente real se podrá verificar en los próximos vuelos con la tensión y la corriente que muestra la telemetría de la batería en la GCS.
 \pagebreak
 
 \subsection{Materiales y herramientas compradas/incremental}
@@ -932,7 +1059,7 @@ Estos umbrales evitan el ``recorrido fantasma'' que se observa cuando el módulo
 
 \subsection{Prueba en mástil: reacción del PID}
 
-Para observar la respuesta del lazo de control sin necesidad de volar, el dron se montó sobre un mástil (Figura~\ref{fig:test_mastil}). El mástil es de diseño propio y se fija a una base impresa que lo mantiene estable sobre el suelo. En su extremo superior, el dron se apoya sobre un acople que permite los \textbf{tres grados de libertad} de rotación (alabeo, cabeceo y guiñada); este acople fue adaptado de un soporte de cámara. El apoyo se hace a través del acople para el apoyo de aterrizaje y el mástil descrito en el diseño mecánico, de modo que el dron puede inclinarse y girar libremente sobre el punto de apoyo mientras sus motores se mantienen fuera del contacto con el suelo.
+Para observar la respuesta del lazo de control sin necesidad de volar, el dron se montó sobre un mástil (Figura~\ref{fig:test_mastil}). El mástil es de diseño propio y se fija a una base impresa que lo mantiene estable sobre el suelo. En su extremo superior, el dron se apoya sobre un acople que permite los \textbf{tres grados de libertad} de rotación (roll, pitch y yaw); este acople fue adaptado de un soporte de cámara. El apoyo se hace a través del acople para el apoyo de aterrizaje y el mástil descrito en el diseño mecánico, de modo que el dron puede inclinarse y girar libremente sobre el punto de apoyo mientras sus motores se mantienen fuera del contacto con el suelo.
 
 \begin{figure}[H]
     \centering
@@ -941,9 +1068,9 @@ Para observar la respuesta del lazo de control sin necesidad de volar, el dron s
     \label{fig:test_mastil}
 \end{figure}
 
-Con esta disposición, una perturbación de la actitud (por ejemplo, inclinar el dron con la mano) produce una velocidad angular que el giroscopio mide y el controlador debe corregir mediante la diferencia de empuje entre los motores, igual que en vuelo pero sin el riesgo de un despegue. Así se puede verificar el signo de cada eje, la dirección de las correcciones, la respuesta amortiguada del lazo en cascada (ángulo y velocidad angular) y la estabilidad ante perturbaciones, antes de pasar al primer vuelo.
+Con esta disposición, una perturbación de la actitud (por ejemplo, inclinar el dron con la mano) produce una velocidad angular que el giroscopio mide y el controlador debe corregir mediante la diferencia de empuje entre los motores, igual que en vuelo pero sin el riesgo de un despegue. Así se puede verificar el signo de cada eje, la dirección de las correcciones, la respuesta amortiguada del lazo en cascada (ángulo y velocidad angular) y la estabilidad ante perturbaciones, antes de pasar a las pruebas de vuelo.
 
-\paragraph{Parámetros del PID.} La prueba se realizó con el controlador en modo \textit{ANGLE}: un lazo externo de ángulo ($K_\theta = 5$~(°/s)/° sobre el error de ángulo, con ángulo máximo de $30^\circ$ y velocidad angular de referencia limitada a 150~°/s) y un lazo interno PID de velocidad angular, ejecutado a 2~kHz con el giroscopio a 8~kHz. Las ganancias están expresadas en las unidades de Betaflight y se escalan por constantes propias de ese firmware, con un factor global de 0,6 (Tabla~\ref{tab:pid_mastil}).
+\paragraph{Parámetros del PID.} La prueba se realizó con el controlador en modo \textit{ANGLE}: un lazo externo de ángulo ($K_\theta = 5$~(°/s)/° sobre el error de ángulo, con ángulo máximo de $30^\circ$, un \textit{feedforward} de ángulo de ganancia 0,5 y velocidad angular de referencia limitada a 150~°/s) y un lazo interno PID de velocidad angular, ejecutado a 2~kHz con el giroscopio a 8~kHz. Las ganancias están expresadas en las unidades de Betaflight y se escalan por constantes propias de ese firmware, con un factor global de 0,6 (Tabla~\ref{tab:pid_mastil}). El diseño completo de estos lazos se explica en la Sección~\ref{sec:diseno_control}.
 
 \begin{table}[htbp]
 \centering
@@ -963,7 +1090,7 @@ Yaw & 45 & 80 & 0 \\
 \end{tabular}
 \end{table}
 
-Los valores se multiplican por las constantes de escala de Betaflight ($0{,}032029$ para P, $0{,}244381$ para I y $0{,}000529$ para D), por el factor global 0,6 y, en el caso del D, por un factor adicional de 0,5. Así, las ganancias efectivas del eje de roll son $K_p = 0{,}865$, $K_i = 11{,}7$ y $K_d = 6{,}35\times10^{-3}$. El D se filtra con dos pasa bajos de 75 y 150~Hz, y la suma de los términos se limita a 250 (200 en yaw), con el término integral limitado a 150.
+Los valores se multiplican por las constantes de escala de Betaflight ($0{,}032029$ para P, $0{,}244381$ para I y $0{,}000529$ para D), por el factor global 0,6 y, en el caso del D, por un factor adicional (\textit{D-scale}) de 1,0. Así, las ganancias efectivas del eje de roll son $K_p = 0{,}865$, $K_i = 11{,}7$ y $K_d = 1{,}27\times10^{-2}$. El D se filtra con dos pasa bajos de 75 y 150~Hz, y la suma de los términos se limita a 250 (200 en yaw), con el término integral limitado a 150.
 
 \paragraph{Resultados.} Con estos parámetros el controlador mostró una \textbf{buena velocidad de reacción} ante las perturbaciones de la actitud y parece tener \textbf{buena precisión} al volver a la referencia. Queda pendiente cuantificar estas observaciones (sobreimpulso, tiempo de establecimiento y error en régimen) a partir de los registros de la prueba.
 
@@ -977,7 +1104,6 @@ Restan las siguientes pruebas:
 
     \item \textbf{GPS en movimiento y en vuelo:} repetir la prueba del GPS con el dron en movimiento y en vuelo.
 
-    \item \textbf{Vuelo del dron:} hacer el primer vuelo.
 \end{itemize}
 \pagebreak
 \section{Conclusiones parciales}
@@ -988,7 +1114,7 @@ el acelerómetro y el magnetómetro confirmó la comunicación con la unidad ine
 y la consistencia de los ejes, y el controlador en cascada (lazo de ángulo y lazo
 de velocidad angular) fue probado sobre un mástil de tres grados de libertad,
 donde mostró una buena velocidad de reacción y parece tener buena precisión. Queda
-por cuantificar esa respuesta con los registros del \textit{blackbox}.
+por cuantificar esa respuesta con los registros del \textit{blackbox}. El control se diseñó con el esquema de Betaflight (PID en cascada con \textit{feedforward} de ángulo), con ganancias obtenidas a partir de los valores de Betaflight y ajustadas con el \textit{blackbox}, y el último vuelo de prueba realizado con ellas fue exitoso.
 
 La telemetría llega a la estación de tierra a través del enlace ELRS con el
 protocolo CRSF, y se desarrolló una interfaz web (GCS) que muestra en tiempo real
@@ -1005,17 +1131,17 @@ específicos relativos a la selección del protocolo y a la transmisión de tele
 El modelado del motor a partir de ensayos en banco dio un empuje extrapolado de
 30,3~N por motor al 100\,\% de throttle, un 6\,\% mayor que el valor teórico de
 28,55~N, lo que equivale a unos 12,3~kgf con los cuatro motores y a una carga
-adicional de unos 5,3~kg con un margen empuje/peso de 2:1. Esta cifra es una
+adicional de unos 5,5~kg con un margen empuje/peso de 2:1. Esta cifra es una
 extrapolación desde 50\,\% de throttle y debe confirmarse a máxima potencia. En el
 diseño mecánico, a partir del Groover 280 se unieron en una sola pieza, impresa
 en PETG al 100\,\%, la tapa inferior y los brazos, y se agregaron soportes entre
 brazos para aumentar la rigidez y reducir las vibraciones, con una masa de
-la estructura de 154,85~g. Del lado del firmware, se incorporó el DShot300
+la estructura de 154,85~g y de 635~g para el dron completamente armado. Del lado del firmware, se incorporó el DShot300
 bidireccional, el filtro RPM y un notch dinámico, cuyo efecto resta validar.
 
 Queda pendiente cuantificar la respuesta del PID y afinar sus ganancias, validar
 el filtro RPM y el notch dinámico, repetir la prueba del GPS en movimiento y en
-vuelo y, finalmente, hacer el primer vuelo, que permitirá contrastar en condiciones
+vuelo. Los próximos vuelos permitirán contrastar en condiciones
 reales los valores de empuje y autonomía estimados analíticamente.
 
 % 11. Bibliografía
@@ -1034,6 +1160,9 @@ reales los valores de empuje y autonomía estimados analíticamente.
     \bibitem{ref6} A. Lashmar, ``Calculate Propeller Thrust for Peak Drone Performance,'' \textit{Evolution Flight}, Sep. 2025. [En línea]. Disponible: \url{https://evolutionflight.com/calculate-propeller-thrust/}
 
     \bibitem{ref7} J. B. Brandt, R. W. Deters y M. S. Selig, \textit{UIUC Propeller Data Site}, Vols. 1--2, Dept. Aerosp. Eng., Univ. Illinois Urbana-Champaign, Urbana, IL, EE. UU., 2012. [En línea]. Disponible: \url{https://m-selig.ae.illinois.edu/props/propDB.html}
+
+    \bibitem{ref8} Betaflight Project, \textit{Betaflight: Open Source Flight Controller Firmware}, código fuente (módulos \texttt{flight/pid} y \texttt{flight/mixer}). [En línea]. Disponible: \url{https://github.com/betaflight/betaflight}
+
 \end{thebibliography}
 
 
